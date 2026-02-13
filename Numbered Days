@@ -1,0 +1,1026 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Vancouver Marathon 2026</title>
+
+<style>
+  :root {
+    --bg:       #0d0f14;
+    --surface:  #161a22;
+    --card:     #1e2330;
+    --border:   #2a3040;
+    --accent:   #e8c84a;
+    --accent2:  #4ac8e8;
+    --easy:     #3db87a;
+    --tempo:    #e87d3e;
+    --track:    #4a90e8;
+    --long:     #9b6fe8;
+    --strength: #e84a8a;
+    --rest:     #6b7280;
+    --text:     #f0f2f6;
+    --muted:    #8892a4;
+    --danger:   #e84a4a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'SF Pro Text', 'Helvetica Neue', system-ui, sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    padding: 20px 16px 0;
+    position: relative;
+  }
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 4px;
+  }
+  .race-label {
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .countdown {
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-align: right;
+  }
+  .countdown span { color: var(--accent); font-size: 14px; }
+  .title {
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .title em {
+    font-style: normal;
+    color: var(--accent);
+  }
+  .goal-bar {
+    display: flex;
+    gap: 16px;
+    margin-top: 10px;
+    padding: 10px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .goal-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .goal-item label {
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .goal-item value {
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--accent2);
+  }
+
+  /* ── TABS ── */
+  .tabs {
+    display: flex;
+    margin: 16px 16px 0;
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 2px;
+  }
+  .tab {
+    flex: 1;
+    padding: 8px 4px;
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .tab.active {
+    background: var(--card);
+    color: var(--accent);
+  }
+
+  /* ── PANELS ── */
+  .panel { display: none; padding: 16px; }
+  .panel.active { display: block; }
+
+  /* ── WEEK NAVIGATOR ── */
+  .week-nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+  }
+  .week-nav button {
+    width: 38px; height: 38px;
+    border-radius: 50%;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .week-nav button:active { background: var(--card); transform: scale(0.93); }
+  .week-nav button:disabled { opacity: 0.25; pointer-events: none; }
+  .week-info { text-align: center; }
+  .week-num {
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--text);
+  }
+  .week-num span { color: var(--accent); }
+  .week-theme {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .week-dates {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 1px;
+  }
+
+  /* ── WEEK DOTS ── */
+  .week-dots {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-bottom: 14px;
+    flex-wrap: wrap;
+  }
+  .dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: all 0.2s;
+    cursor: pointer;
+  }
+  .dot.active { background: var(--accent); transform: scale(1.4); }
+  .dot.recovery { background: var(--easy); }
+  .dot.peak { background: var(--tempo); }
+  .dot.race { background: var(--danger); }
+
+  /* ── MILEAGE BADGE ── */
+  .mileage-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 12px;
+    margin-bottom: 12px;
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .mileage-badge strong { color: var(--accent2); font-size: 16px; }
+
+  /* ── DAY CARDS ── */
+  .day-cards { display: flex; flex-direction: column; gap: 8px; }
+
+  .day-card {
+    background: var(--card);
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    transition: transform 0.15s;
+  }
+  .day-card:active { transform: scale(0.985); }
+
+  .day-card-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px 10px;
+  }
+  .day-label {
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--muted);
+    width: 32px;
+    flex-shrink: 0;
+    text-align: center;
+    line-height: 1.2;
+  }
+  .type-pill {
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 8px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+  .session-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    flex: 1;
+    line-height: 1.3;
+  }
+  .expand-icon {
+    color: var(--muted);
+    font-size: 12px;
+    flex-shrink: 0;
+    transition: transform 0.2s;
+  }
+  .day-card.expanded .expand-icon { transform: rotate(180deg); }
+
+  .day-detail {
+    display: none;
+    padding: 0 12px 12px 50px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+    margin-top: 0;
+  }
+  .day-card.expanded .day-detail { display: block; }
+
+  /* type colors */
+  .type-easy    { background: #1a3d2a; color: var(--easy); }
+  .type-tempo   { background: #3d2a1a; color: var(--tempo); }
+  .type-track   { background: #1a2a3d; color: var(--track); }
+  .type-long    { background: #2a1a3d; color: var(--long); }
+  .type-strength{ background: #3d1a2a; color: var(--strength); }
+  .type-rest    { background: #1e2330; color: var(--rest); }
+
+  .day-card.type-easy-card    { border-left: 3px solid var(--easy); }
+  .day-card.type-tempo-card   { border-left: 3px solid var(--tempo); }
+  .day-card.type-track-card   { border-left: 3px solid var(--track); }
+  .day-card.type-long-card    { border-left: 3px solid var(--long); }
+  .day-card.type-strength-card{ border-left: 3px solid var(--strength); }
+  .day-card.type-rest-card    { border-left: 3px solid var(--rest); }
+
+  /* ── DATE NUMBER ── */
+  .day-date {
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0;
+    display: block;
+  }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .legend-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  /* ── PACE CARD ── */
+  .pace-section { margin-bottom: 20px; }
+  .section-label {
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+  .pace-grid { display: flex; flex-direction: column; gap: 6px; }
+  .pace-row {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-left: 3px solid transparent;
+  }
+  .pace-zone { font-size: 13px; font-weight: 600; color: var(--text); }
+  .pace-zone small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; margin-top: 1px; }
+  .pace-val {
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 20px;
+    font-weight: 700;
+    text-align: right;
+  }
+  .pace-hr { font-size: 10px; color: var(--muted); text-align: right; margin-top: 1px; }
+
+  /* ── PREHAB PANEL ── */
+  .prehab-intro {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 16px;
+    padding: 12px;
+    background: var(--surface);
+    border-radius: 10px;
+    border-left: 3px solid var(--accent2);
+  }
+
+  .prehab-section { margin-bottom: 20px; }
+
+  .check-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: var(--card);
+    border-radius: 10px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid var(--border);
+  }
+  .check-item:active { transform: scale(0.98); }
+  .check-item.checked {
+    background: #121c14;
+    border-color: #1a3d22;
+  }
+
+  .check-box {
+    width: 22px; height: 22px;
+    border-radius: 6px;
+    border: 2px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+    transition: all 0.15s;
+    font-size: 13px;
+  }
+  .check-item.checked .check-box {
+    background: var(--easy);
+    border-color: var(--easy);
+    color: white;
+  }
+
+  .check-content { flex: 1; }
+  .check-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+    transition: color 0.15s;
+  }
+  .check-item.checked .check-title {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-color: #3a4a3a;
+  }
+  .check-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+    line-height: 1.4;
+  }
+  .check-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 20px;
+    margin-top: 4px;
+    display: inline-block;
+  }
+  .tag-daily   { background: #1a2a3d; color: var(--accent2); }
+  .tag-prerun  { background: #1a3d2a; color: var(--easy); }
+  .tag-strength{ background: #3d1a2a; color: var(--strength); }
+
+  .reset-btn {
+    width: 100%;
+    padding: 12px;
+    margin-top: 16px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    border-radius: 10px;
+    font-family: 'SF Pro Display', 'Helvetica Neue', system-ui, sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .reset-btn:active { background: var(--card); color: var(--text); }
+
+  .progress-bar-wrap {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    margin-bottom: 16px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: var(--easy);
+    border-radius: 2px;
+    transition: width 0.3s;
+  }
+  .progress-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .progress-label span { color: var(--easy); font-weight: 600; }
+
+  /* ── TOUCH SWIPE HINT ── */
+  .swipe-hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--border);
+    margin-top: 6px;
+    letter-spacing: 1px;
+  }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .day-cards { animation: fadeSlideIn 0.25s ease; }
+
+  /* safe area for notches */
+  .panel { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="race-label">Vancouver Marathon 2026</div>
+    <div class="countdown" id="countdown">Loading…</div>
+  </div>
+  <div class="title">TRAIN <em>SMART</em></div>
+  <div class="goal-bar">
+    <div class="goal-item"><label>Goal</label><value>Sub-3:45</value></div>
+    <div class="goal-item"><label>Pace</label><value>8:35/mi</value></div>
+    <div class="goal-item"><label>Threshold</label><value>7:35 / 178bpm</value></div>
+    <div class="goal-item"><label>Weeks</label><value>11</value></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('weeks')">Schedule</button>
+  <button class="tab" onclick="switchTab('prehab')">Prehab</button>
+  <button class="tab" onclick="switchTab('paces')">Paces</button>
+</div>
+
+<!-- ══ WEEKS PANEL ══ -->
+<div class="panel active" id="panel-weeks">
+  <div class="week-nav">
+    <button id="btn-prev" onclick="changeWeek(-1)">&#8592;</button>
+    <div class="week-info">
+      <div class="week-num">WEEK <span id="wk-num">1</span> <small style="font-size:14px;color:var(--muted)">/ 11</small></div>
+      <div class="week-theme" id="wk-theme">Assessment & Base</div>
+      <div class="week-dates" id="wk-dates">Feb 11–17</div>
+    </div>
+    <button id="btn-next" onclick="changeWeek(1)">&#8594;</button>
+  </div>
+
+  <div class="week-dots" id="week-dots"></div>
+
+  <div style="display:flex; align-items:center; gap:8px; margin-bottom:12px;">
+    <div class="mileage-badge">Weekly target: <strong id="wk-miles">18–20 mi</strong></div>
+  </div>
+
+  <div class="day-cards" id="day-cards"></div>
+
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot" style="background:var(--easy)"></div>Easy</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--tempo)"></div>Tempo</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--track)"></div>Track</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--long)"></div>Long</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--strength)"></div>Strength</div>
+    <div class="legend-item"><div class="legend-dot" style="background:var(--rest)"></div>Rest</div>
+  </div>
+  <div class="swipe-hint">← swipe or use arrows →</div>
+</div>
+
+<!-- ══ PREHAB PANEL ══ -->
+<div class="panel" id="panel-prehab">
+  <div class="prehab-intro">
+    Tap to check off exercises as you complete them. Progress resets each day. Daily items build ankle and hip resilience that directly protects the knee chain.
+  </div>
+
+  <div class="progress-label"><span id="prog-done">0</span> of <span id="prog-total">0</span> completed today</div>
+  <div class="progress-bar-wrap"><div class="progress-bar-fill" id="prog-bar" style="width:0%"></div></div>
+
+  <div class="prehab-section">
+    <div class="section-label">Daily (every morning)</div>
+    <div class="check-list" id="list-daily"></div>
+  </div>
+
+  <div class="prehab-section">
+    <div class="section-label">Pre-Run Activation</div>
+    <div class="check-list" id="list-prerun"></div>
+  </div>
+
+  <div class="prehab-section">
+    <div class="section-label">Strength Session Extras</div>
+    <div class="check-list" id="list-strength"></div>
+  </div>
+
+  <button class="reset-btn" onclick="resetChecks()">Reset All Checks</button>
+</div>
+
+<!-- ══ PACES PANEL ══ -->
+<div class="panel" id="panel-paces">
+  <div class="pace-section">
+    <div class="section-label">Pace Zones — Sub-3:45 Plan</div>
+    <div class="pace-grid" id="pace-grid"></div>
+  </div>
+
+  <div class="pace-section">
+    <div class="section-label">Race Day Strategy</div>
+    <div class="pace-grid">
+      <div class="pace-row" style="border-left-color:var(--muted); flex-direction:column; align-items:flex-start; gap:6px;">
+        <div style="font-family:'SF Pro Display','Helvetica Neue',system-ui,sans-serif; font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--muted);">Miles 1–6</div>
+        <div style="font-size:13px; color:var(--text);">8:50–9:00/mi — Hold back. Let the crowd go.</div>
+      </div>
+      <div class="pace-row" style="border-left-color:var(--accent); flex-direction:column; align-items:flex-start; gap:6px;">
+        <div style="font-family:'SF Pro Display','Helvetica Neue',system-ui,sans-serif; font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--accent);">Miles 7–16</div>
+        <div style="font-size:13px; color:var(--text);">8:35–8:45/mi — Settle into race pace.</div>
+      </div>
+      <div class="pace-row" style="border-left-color:var(--tempo); flex-direction:column; align-items:flex-start; gap:6px;">
+        <div style="font-family:'SF Pro Display','Helvetica Neue',system-ui,sans-serif; font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--tempo);">Miles 17–20</div>
+        <div style="font-size:13px; color:var(--text);">Hold 8:35/mi. The race starts here.</div>
+      </div>
+      <div class="pace-row" style="border-left-color:var(--easy); flex-direction:column; align-items:flex-start; gap:6px;">
+        <div style="font-family:'SF Pro Display','Helvetica Neue',system-ui,sans-serif; font-size:13px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--easy);">Miles 21–26.2</div>
+        <div style="font-size:13px; color:var(--text);">Whatever you have. Sub-3:40 is possible here.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════
+//  DATA
+// ══════════════════════════════════════════
+
+const RACE_DATE = new Date('2026-05-03T07:00:00');
+
+const WEEKS = [
+  { num:1, label:"Feb 11–17", theme:"Assessment & Base", mileage:"18–20 mi",
+    days:[
+      {day:"Mon", type:"S", session:"Strength A", detail:"Lower focus: hip stability circuit, single-leg work, 45 min"},
+      {day:"Tue", type:"E", session:"Easy Run + Strides", detail:"4 mi easy (Z2), finish with 4×100m strides. Gauge fitness."},
+      {day:"Wed", type:"S", session:"Strength B", detail:"Upper/core: dead bugs, Copenhagen planks, band work, 45 min"},
+      {day:"Thu", type:"T", session:"Tempo Test", detail:"2 mi easy + 3 mi tempo effort (HR ~170–178) + 1 mi cool-down. Baseline."},
+      {day:"Fri", type:"R", session:"Rest / Prehab", detail:"Full rest OR 20 min prehab routine + 15 min easy swim/bike"},
+      {day:"Sat", type:"I", session:"Track: Short Intervals", detail:"1 mi WU + 6×400m at 5K effort (1:45 rec) + 1 mi CD. Focus on form."},
+      {day:"Sun", type:"L", session:"Long Run", detail:"8 mi easy (Z2). Keep HR honest. Walk breaks fine."},
+    ]},
+  { num:2, label:"Feb 18–24", theme:"Building Aerobic Base", mileage:"21–23 mi",
+    days:[
+      {day:"Mon", type:"S", session:"Strength A", detail:"Hip stability + glute focus: clamshells, lateral band walks, step-downs, 50 min"},
+      {day:"Tue", type:"E", session:"Easy Run", detail:"5 mi easy (Z2) with 4×100m strides at end"},
+      {day:"Wed", type:"S", session:"Strength B", detail:"Core + hip external rotators: Copenhagen planks, pallof press, 45 min"},
+      {day:"Thu", type:"T", session:"Tempo Run", detail:"1.5 mi WU + 4 mi tempo (sub-8:05/mi, HR ~163–170) + 1 mi CD"},
+      {day:"Fri", type:"R", session:"Rest / Prehab", detail:"Rest + 20 min prehab routine. Optional: easy 20 min swim."},
+      {day:"Sat", type:"I", session:"Track: 800s", detail:"1 mi WU + 5×800m at 10K effort (~7:20–7:30/mi, 90s rec) + 1 mi CD"},
+      {day:"Sun", type:"L", session:"Long Run", detail:"9 mi easy (Z2). Focus on fueling practice."},
+    ]},
+  { num:3, label:"Feb 25–Mar 3", theme:"Mileage Build", mileage:"24–26 mi",
+    days:[
+      {day:"Mon", type:"S", session:"Strength A", detail:"Hip/glute complex + eccentric calf work for posterior tibial tendon, 50 min"},
+      {day:"Tue", type:"E", session:"Easy Run", detail:"5 mi easy (Z2) with 6×100m strides"},
+      {day:"Wed", type:"S", session:"Strength B", detail:"Single-leg work: Bulgarian split squats, single-leg RDL, hip CARs, 50 min"},
+      {day:"Thu", type:"T", session:"Tempo Intervals", detail:"1 mi WU + 3×1.5 mi at tempo effort (2 min jog rec) + 1 mi CD"},
+      {day:"Fri", type:"R", session:"Rest / Prehab", detail:"Rest + 20 min prehab. Optional: 30 min easy bike."},
+      {day:"Sat", type:"I", session:"Track: Mile Repeats", detail:"1 mi WU + 4×1 mi at 10K pace (~7:20–7:30/mi, 2 min rec) + 1 mi CD"},
+      {day:"Sun", type:"L", session:"Long Run", detail:"10 mi easy (Z2). Introduce 2–3 mi at marathon pace (8:35/mi) at miles 6–8."},
+    ]},
+  { num:4, label:"Mar 4–10", theme:"Recovery Week", mileage:"17–18 mi",
+    days:[
+      {day:"Mon", type:"S", session:"Strength A (Light)", detail:"Reduced intensity: hip stability + prehab focus, 40 min"},
+      {day:"Tue", type:"E", session:"Easy Run", detail:"4 mi easy (Z2), no strides. Just shake out."},
+      {day:"Wed", type:"S", session:"Strength B (Light)", detail:"Mobility and bodyweight only: yoga flow, hip CARs, 40 min"},
+      {day:"Thu", type:"E", session:"Easy + Strides", detail:"4 mi easy + 4×100m strides. Feel good, don't push."},
+      {day:"Fri", type:"R", session:"Rest", detail:"Full rest. Prioritize sleep and nutrition."},
+      {day:"Sat", type:"I", session:"Track: Short & Fast", detail:"1 mi WU + 8×200m (hard/relaxed) + 1 mi CD. Keep it fun."},
+      {day:"Sun", type:"L", session:"Long Run (Short)", detail:"7 mi easy (Z2). Conversational pace only."},
+    ]},
+  { num:5, label:"Mar 11–17", theme:"Marathon Specific Begins", mileage:"27–29 mi",
+    days:[
+      {day:"Mon", type:"S", session:"Strength A", detail:"Hip stability + posterior chain: RDLs, hip thrusts, clamshells, 55 min"},
+      {day:"Tue", type:"E", session:"Easy Run + Strides", detail:"6 mi easy (Z2) + 6×100m strides"},
+      {day:"Wed", type:"S", session:"Strength B", detail:"Core power + single-leg balance: pallof press, single-leg squat variations, 50 min"},
+      {day:"Thu", type:"T", session:"Marathon Pace Run", detail:"1 mi WU + 5 mi at goal marathon pace (8:35/mi, HR ~155–162) + 1 mi CD"},
+      {day:"Fri", type:"R", session:"Rest / Prehab", detail:"Rest + 20 min prehab. Optional swim 30 min."},
+      {day:"Sat", type:"I", session:"Track: Cruise Intervals", detail:"1 mi WU + 3×2 mi at half-marathon effort (~7:55–8:05/mi, 2 min rec) + 1 mi CD"},
+      {day:"Sun", type:"L", session:"Long Run", detail:"12 mi (Z2). Miles 8–11 at marathon pace. Practice fueling every 45 min."},
+    ]},
+  { num:6, label:"Mar 18–24", theme:"Peak Quality", mileage:"30–32 mi",
+    days:[
+      {day:"Mon", type:"S", session:"Strength A", detail:"Heavy lower: hip hinge pattern, lateral stability, eccentric loading, 55 min"},
+      {day:"Tue", type:"E", session:"Easy Run", detail:"6 mi easy (Z2) + 6×100m strides"},
+      {day:"Wed", type:"S", session:"Strength B", detail:"Core + hip external rotation: Copenhagen, lateral band series, 50 min"},
+      {day:"Thu", type:"T", session:"Tempo: Progression Run", detail:"8 mi starting easy, progressing to tempo last 3 mi (~7:45–8:00/mi, HR ~165–175)"},
+      {day:"Fri", type:"R", session:"Rest / Prehab", detail:"Rest + 25 min prehab. Foam roll hip/IT band, eccentric tibialis drops."},
+      {day:"Sat", type:"I", session:"Track: VO2 Work", detail:"1 mi WU + 6×1K at 5K effort (~6:55–7:10/mi, 90s rec) + 1 mi CD"},
+      {day:"Sun", type:"L", session:"Long Run (Peak)", detail:"14 mi. First 10 easy, last 4 at marathon pace (8:35/mi)."},
+    ]},
+  { num:7, label:"Mar 25–31", theme:"Recovery Week 2", mileage:"19–21 mi",
+    days:[
+      {day:"Mon", type:"S", session:"Strength A (Light)", detail:"Mobility + prehab: hip CARs, ankle circles, band series, 40 min"},
+      {day:"Tue", type:"E", session:"Easy Run", detail:"4 mi easy (Z2). How do your legs feel after Week 6?"},
+      {day:"Wed", type:"S", session:"Strength B (Light)", detail:"Bodyweight hip stability + core, no heavy loading, 40 min"},
+      {day:"Thu", type:"E", session:"Easy + Strides", detail:"5 mi easy + 4×100m strides"},
+      {day:"Fri", type:"R", session:"Rest", detail:"Full rest. Extra sleep."},
+      {day:"Sat", type:"I", session:"Track: Fun Intervals", detail:"1 mi WU + 8×400m (controlled effort, not maximal) + 1 mi CD"},
+      {day:"Sun", type:"L", session:"Long Run (Moderate)", detail:"8 mi easy (Z2)."},
+    ]},
+  { num:8, label:"Apr 1–7", theme:"Race-Specific Block", mileage:"31–33 mi",
+    days:[
+      {day:"Mon", type:"S", session:"Strength A", detail:"Hip stability + glute med: lateral band walks, step-downs, clamshells, 55 min"},
+      {day:"Tue", type:"E", session:"Easy Run + Strides", detail:"6 mi easy (Z2) + 8×100m strides"},
+      {day:"Wed", type:"S", session:"Strength B", detail:"Core + hip: Copenhagen planks, anti-rotation, single-leg balance work, 50 min"},
+      {day:"Thu", type:"T", session:"Marathon Simulation", detail:"1 mi WU + 8 mi at marathon pace (8:35/mi, HR ~155–162) + 1 mi CD. Race-day fueling."},
+      {day:"Fri", type:"R", session:"Rest / Prehab", detail:"Rest + 25 min prehab. Prioritize posterior tibial + hip work."},
+      {day:"Sat", type:"I", session:"Track: Lactate Work", detail:"1 mi WU + 4×1.5K at HM effort (~7:55–8:05/mi, 2 min rec) + 1 mi CD"},
+      {day:"Sun", type:"L", session:"Long Run (Longest)", detail:"16 mi. Easy (Z2) with miles 12–15 at marathon pace. Nail your nutrition."},
+    ]},
+  { num:9, label:"Apr 8–14", theme:"Taper Begins", mileage:"24–26 mi",
+    days:[
+      {day:"Mon", type:"S", session:"Strength A (Reduced)", detail:"Maintain stimulus only: hip circuit, 40 min, reduce volume 20%"},
+      {day:"Tue", type:"E", session:"Easy Run + Strides", detail:"5 mi easy (Z2) + 6×100m strides. Keep the legs sharp."},
+      {day:"Wed", type:"S", session:"Strength B (Reduced)", detail:"Core + hip stability only, 40 min"},
+      {day:"Thu", type:"T", session:"Tempo: Quality Hit", detail:"1 mi WU + 4 mi at marathon pace + 1 mi CD. Final big quality session."},
+      {day:"Fri", type:"R", session:"Rest / Prehab", detail:"Rest + 20 min prehab. Legs should feel fresh."},
+      {day:"Sat", type:"I", session:"Track: Short & Sharp", detail:"1 mi WU + 6×400m at 10K effort (90s rec) + 1 mi CD. Light, sharp."},
+      {day:"Sun", type:"L", session:"Long Run (Reduced)", detail:"11 mi easy (Z2). Resist the urge to push pace."},
+    ]},
+  { num:10, label:"Apr 15–21", theme:"Deep Taper", mileage:"17–19 mi",
+    days:[
+      {day:"Mon", type:"S", session:"Strength A (Maintenance)", detail:"Hip circuit + ankle prehab only, 30 min. No new stimulus."},
+      {day:"Tue", type:"E", session:"Easy Run", detail:"4 mi easy (Z2) with 4×100m strides"},
+      {day:"Wed", type:"S", session:"Strength B (Maintenance)", detail:"Core + bodyweight hip work only, 30 min"},
+      {day:"Thu", type:"T", session:"Tune-Up Workout", detail:"1 mi WU + 2×2 mi at marathon pace + 1 mi CD. Confidence builder."},
+      {day:"Fri", type:"R", session:"Rest", detail:"Full rest. Sleep > everything."},
+      {day:"Sat", type:"I", session:"Track: Race Prep", detail:"1 mi WU + 4×400m at 5K effort + 1 mi CD. Race-morning simulation."},
+      {day:"Sun", type:"L", session:"Long Run (Short)", detail:"7 mi easy (Z2). Enjoy it — almost the last long run."},
+    ]},
+  { num:11, label:"Apr 22–May 3", theme:"Race Week", mileage:"Race Week",
+    days:[
+      {day:"Mon", type:"E", session:"Easy Run", detail:"3 mi easy, 4×100m strides. Loose and light."},
+      {day:"Tue", type:"S", session:"Strength (Minimal)", detail:"Hip activation + ankle prehab only, 20 min."},
+      {day:"Wed", type:"E", session:"Easy Shakeout", detail:"3 mi easy with 4×100m strides. Should feel effortless."},
+      {day:"Thu", type:"R", session:"Rest / Prep", detail:"Rest. Lay out gear, review race-day plan, hydrate well."},
+      {day:"Fri", type:"E", session:"Shakeout Run", detail:"2 mi easy + 4×100m strides. Race expo if possible."},
+      {day:"Sat", type:"R", session:"Rest", detail:"Rest. Light walk only. Eat well, sleep early."},
+      {day:"Sun", type:"R", session:"🏁 RACE DAY", detail:"Vancouver Marathon — May 3, 2026. Goal: Sub-3:45. Pace: 8:35/mi avg."},
+    ]},
+];
+
+const PREHAB = {
+  daily: [
+    {title:"Ankle Circles", sub:"10 each direction, both ankles", tag:"daily"},
+    {title:"Foot Doming / Short Foot", sub:"2×10 sec holds each foot — intrinsic arch strength", tag:"daily"},
+    {title:"Hip CARs", sub:"5 slow controlled rotations each hip — joint health", tag:"daily"},
+    {title:"Eccentric Tibialis Drops", sub:"3×10 each ankle — posterior tibial tendon protection", tag:"daily"},
+    {title:"Single-Leg Balance", sub:"30 sec each leg, eyes closed — ankle proprioception", tag:"daily"},
+  ],
+  prerun: [
+    {title:"Clamshells (banded)", sub:"15 each side — glute med activation", tag:"prerun"},
+    {title:"Lateral Band Walks", sub:"15 steps each direction — hip abductor firing", tag:"prerun"},
+    {title:"Ankle Circles (quick)", sub:"10 each ankle", tag:"prerun"},
+    {title:"Leg Swings Forward/Back", sub:"10 each leg — hip flexor warm-up", tag:"prerun"},
+    {title:"Hip Flexor Lunge + Reach", sub:"5 each side — hip extension mobility", tag:"prerun"},
+  ],
+  strength: [
+    {title:"Copenhagen Plank", sub:"3×25 sec each side — adductor + knee valgus control", tag:"strength"},
+    {title:"Step-Down Eccentric", sub:"3×10 each leg, 3-count descent — VMO + patellar tendon", tag:"strength"},
+    {title:"Single-Leg RDL", sub:"3×10 each side, slow eccentric — glute med + ankle control", tag:"strength"},
+    {title:"Dead Bug", sub:"3×8 each side — core anti-extension, reduces hip compensation", tag:"strength"},
+    {title:"Pallof Press", sub:"3×10 each side — anti-rotation core stability", tag:"strength"},
+  ],
+};
+
+const PACES = [
+  {zone:"Easy / Z2", sub:"Daily base runs", pace:"10:00–11:00/mi", hr:"HR 130–145", color:"var(--easy)"},
+  {zone:"Strides", sub:"Form accelerations", pace:"7:00–7:20/mi", hr:"Not HR-controlled", color:"var(--accent2)"},
+  {zone:"Marathon Goal", sub:"Race pace target", pace:"8:35/mi", hr:"HR 155–162", color:"var(--accent)"},
+  {zone:"Half-Marathon Effort", sub:"Cruise intervals", pace:"7:55–8:10/mi", hr:"HR 163–170", color:"var(--long)"},
+  {zone:"Tempo / Threshold", sub:"Threshold runs", pace:"7:35–7:50/mi", hr:"HR 170–178", color:"var(--tempo)"},
+  {zone:"10K Effort", sub:"Track repeats", pace:"7:15–7:30/mi", hr:"HR 178–185", color:"var(--track)"},
+  {zone:"5K / VO2", sub:"Hard track work only", pace:"6:55–7:10/mi", hr:"HR 185+", color:"var(--danger)"},
+];
+
+// ══════════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════════
+let currentWeek = 0;
+let checks = {};
+
+const TYPE_MAP = {
+  E: {label:"EASY",     cls:"type-easy-card",     pill:"type-easy"},
+  T: {label:"TEMPO",    cls:"type-tempo-card",    pill:"type-tempo"},
+  I: {label:"TRACK",    cls:"type-track-card",    pill:"type-track"},
+  L: {label:"LONG",     cls:"type-long-card",     pill:"type-long"},
+  S: {label:"STRENGTH", cls:"type-strength-card", pill:"type-strength"},
+  R: {label:"REST",     cls:"type-rest-card",     pill:"type-rest"},
+};
+
+// ══════════════════════════════════════════
+//  COUNTDOWN
+// ══════════════════════════════════════════
+function updateCountdown() {
+  const now = new Date();
+  const diff = RACE_DATE - now;
+  if (diff <= 0) { document.getElementById('countdown').textContent = '🏁 Race Day!'; return; }
+  const days = Math.floor(diff / 86400000);
+  const weeks = Math.floor(days / 7);
+  const rem = days % 7;
+  document.getElementById('countdown').innerHTML = `<span>${weeks}w ${rem}d</span> to race`;
+}
+
+// ══════════════════════════════════════════
+//  DETECT CURRENT WEEK
+// ══════════════════════════════════════════
+// Returns the calendar date for each day of a given week (Mon–Sun)
+function getWeekDates(weekIdx) {
+  const weekStartDates = [
+    [2026,2,11],[2026,2,18],[2026,2,25],
+    [2026,3,4], [2026,3,11],[2026,3,18],
+    [2026,3,25],[2026,4,1], [2026,4,8],
+    [2026,4,15],[2026,4,22],
+  ];
+  const [y, m, d] = weekStartDates[weekIdx];
+  return Array.from({length: 7}, (_, i) => {
+    const date = new Date(y, m - 1, d + i);
+    return date.getDate();
+  });
+}
+
+function detectCurrentWeek() {
+  const now = new Date();
+  const weekStartDates = [
+    [2026,2,11],[2026,2,18],[2026,2,25],
+    [2026,3,4], [2026,3,11],[2026,3,18],
+    [2026,3,25],[2026,4,1], [2026,4,8],
+    [2026,4,15],[2026,4,22],
+  ];
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  for (let i = weekStartDates.length - 1; i >= 0; i--) {
+    const [y, m, d] = weekStartDates[i];
+    if (today >= new Date(y, m - 1, d)) return i;
+  }
+  return 0;
+}
+
+// ══════════════════════════════════════════
+//  RENDER WEEKS
+// ══════════════════════════════════════════
+function renderDots() {
+  const container = document.getElementById('week-dots');
+  container.innerHTML = '';
+  WEEKS.forEach((w, i) => {
+    const d = document.createElement('div');
+    d.className = 'dot';
+    if (i === currentWeek) d.classList.add('active');
+    if (w.theme.toLowerCase().includes('recovery')) d.classList.add('recovery');
+    if (w.theme.toLowerCase().includes('peak')) d.classList.add('peak');
+    if (w.theme.toLowerCase().includes('race')) d.classList.add('race');
+    d.onclick = () => { currentWeek = i; renderWeek(); };
+    container.appendChild(d);
+  });
+}
+
+function renderWeek() {
+  const w = WEEKS[currentWeek];
+  document.getElementById('wk-num').textContent = w.num;
+  document.getElementById('wk-theme').textContent = w.theme;
+  document.getElementById('wk-dates').textContent = w.label;
+  document.getElementById('wk-miles').textContent = w.mileage;
+  document.getElementById('btn-prev').disabled = currentWeek === 0;
+  document.getElementById('btn-next').disabled = currentWeek === WEEKS.length - 1;
+
+  const dates = getWeekDates(currentWeek);
+  const container = document.getElementById('day-cards');
+  container.innerHTML = '';
+
+  w.days.forEach((d, i) => {
+    const t = TYPE_MAP[d.type] || TYPE_MAP['R'];
+    const card = document.createElement('div');
+    card.className = `day-card ${t.cls}`;
+
+    card.innerHTML = `
+      <div class="day-card-header" onclick="toggleCard(this.parentElement)">
+        <div class="day-label">${d.day}<br><span class="day-date">${dates[i]}</span></div>
+        <div class="type-pill ${t.pill}">${t.label}</div>
+        <div class="session-title">${d.session}</div>
+        <div class="expand-icon">▾</div>
+      </div>
+      <div class="day-detail">${d.detail}</div>
+    `;
+    container.appendChild(card);
+  });
+
+  renderDots();
+}
+
+function toggleCard(card) {
+  card.classList.toggle('expanded');
+}
+
+function changeWeek(dir) {
+  const next = currentWeek + dir;
+  if (next < 0 || next >= WEEKS.length) return;
+  currentWeek = next;
+  renderWeek();
+}
+
+// ══════════════════════════════════════════
+//  SWIPE SUPPORT
+// ══════════════════════════════════════════
+let touchStartX = 0;
+document.getElementById('panel-weeks').addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+}, {passive: true});
+document.getElementById('panel-weeks').addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) changeWeek(dx < 0 ? 1 : -1);
+}, {passive: true});
+
+// ══════════════════════════════════════════
+//  RENDER PREHAB
+// ══════════════════════════════════════════
+const TAG_LABELS = { daily:'DAILY', prerun:'PRE-RUN', strength:'STRENGTH' };
+const TAG_CLS    = { daily:'tag-daily', prerun:'tag-prerun', strength:'tag-strength' };
+
+function loadChecks() {
+  const today = new Date().toDateString();
+  const saved = localStorage.getItem('prehab_checks');
+  if (saved) {
+    const parsed = JSON.parse(saved);
+    if (parsed.date === today) checks = parsed.checks;
+    else checks = {};
+  }
+}
+function saveChecks() {
+  localStorage.setItem('prehab_checks', JSON.stringify({ date: new Date().toDateString(), checks }));
+}
+
+function renderPrehab() {
+  loadChecks();
+  renderCheckList('list-daily', PREHAB.daily);
+  renderCheckList('list-prerun', PREHAB.prerun);
+  renderCheckList('list-strength', PREHAB.strength);
+  updateProgress();
+}
+
+function renderCheckList(listId, items) {
+  const container = document.getElementById(listId);
+  container.innerHTML = '';
+  items.forEach((item, i) => {
+    const key = `${listId}_${i}`;
+    const checked = !!checks[key];
+    const el = document.createElement('div');
+    el.className = `check-item${checked ? ' checked' : ''}`;
+    el.innerHTML = `
+      <div class="check-box">${checked ? '✓' : ''}</div>
+      <div class="check-content">
+        <div class="check-title">${item.title}</div>
+        <div class="check-sub">${item.sub}</div>
+        <span class="check-tag ${TAG_CLS[item.tag]}">${TAG_LABELS[item.tag]}</span>
+      </div>
+    `;
+    el.onclick = () => toggleCheck(key, listId, i);
+    container.appendChild(el);
+  });
+}
+
+function toggleCheck(key, listId, idx) {
+  checks[key] = !checks[key];
+  saveChecks();
+  // update just this item
+  const container = document.getElementById(listId);
+  const el = container.children[idx];
+  if (checks[key]) {
+    el.classList.add('checked');
+    el.querySelector('.check-box').textContent = '✓';
+  } else {
+    el.classList.remove('checked');
+    el.querySelector('.check-box').textContent = '';
+  }
+  updateProgress();
+}
+
+function updateProgress() {
+  const all = [
+    ...PREHAB.daily.map((_,i) => `list-daily_${i}`),
+    ...PREHAB.prerun.map((_,i) => `list-prerun_${i}`),
+    ...PREHAB.strength.map((_,i) => `list-strength_${i}`),
+  ];
+  const done = all.filter(k => checks[k]).length;
+  document.getElementById('prog-done').textContent = done;
+  document.getElementById('prog-total').textContent = all.length;
+  document.getElementById('prog-bar').style.width = `${(done/all.length)*100}%`;
+}
+
+function resetChecks() {
+  checks = {};
+  saveChecks();
+  renderPrehab();
+}
+
+// ══════════════════════════════════════════
+//  RENDER PACES
+// ══════════════════════════════════════════
+function renderPaces() {
+  const grid = document.getElementById('pace-grid');
+  grid.innerHTML = '';
+  PACES.forEach(p => {
+    const row = document.createElement('div');
+    row.className = 'pace-row';
+    row.style.borderLeftColor = p.color;
+    row.innerHTML = `
+      <div class="pace-zone">${p.zone}<small>${p.sub}</small></div>
+      <div>
+        <div class="pace-val" style="color:${p.color}">${p.pace}</div>
+        <div class="pace-hr">${p.hr}</div>
+      </div>
+    `;
+    grid.appendChild(row);
+  });
+}
+
+// ══════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════
+function switchTab(name) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById(`panel-${name}`).classList.add('active');
+  if (name === 'prehab') renderPrehab();
+}
+
+// ══════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════
+currentWeek = detectCurrentWeek();
+updateCountdown();
+setInterval(updateCountdown, 60000);
+renderWeek();
+renderPaces();
+</script>
+</body>
+</html>
